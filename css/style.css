@@ -1,0 +1,206 @@
+/* ==========================================================
+   Preço Justo Amazônia - estilos
+   Abordagem "mobile primeiro": o CSS base serve para celular
+   e as regras dentro de @media ajustam para telas maiores.
+   ========================================================== */
+
+/* ---------- 1. Variáveis: paleta de cores e medidas ---------- */
+:root {
+  --verde-escuro: #14532d;
+  --verde: #1f6f43;
+  --verde-claro: #e8f3ec;
+  --amarelo: #f4c542;
+  --texto: #1d2a22;
+  --cinza: #f5f6f4;
+  --borda: #c9d3cc;
+  --erro: #b3261e;
+  --branco: #ffffff;
+  --raio: 10px;
+  --sombra: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* tipografia do próprio sistema: nada para quebrar */
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--branco);
+}
+
+h1, h2, h3 { line-height: 1.2; color: var(--verde-escuro); }
+h1 { font-size: 1.9rem; margin: 0 0 1rem; }
+h2 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+
+a { color: var(--verde); }
+
+.container { width: 100%; max-width: 1050px; margin: 0 auto; padding: 0 1rem; }
+.container--estreito { max-width: 640px; }
+
+/* Texto só para leitor de tela / link de pular menu */
+.so-leitor {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.pular-menu {
+  position: absolute; left: -999px; top: 0;
+  background: var(--amarelo); color: #000; padding: 0.5rem 1rem; z-index: 100;
+}
+.pular-menu:focus { left: 0; }
+
+/* Foco visível para quem navega pelo teclado */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Cabeçalho e menu ---------- */
+.topo {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--verde-escuro);
+  color: var(--branco);
+}
+.topo__linha {
+  display: flex;              /* Flexbox: logo de um lado, botão do outro */
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 0.6rem; padding-bottom: 0.6rem;
+}
+.logo {
+  display: flex; align-items: center; gap: 0.5rem;
+  color: var(--branco); text-decoration: none; font-weight: 700;
+}
+
+.menu-botao {
+  background: transparent; color: var(--branco);
+  border: 2px solid var(--branco); border-radius: var(--raio);
+  padding: 0.4rem 0.9rem; font-size: 1rem; cursor: pointer;
+}
+
+/* No celular o menu começa escondido e o JavaScript adiciona a classe "aberto" */
+.menu { display: none; width: 100%; }
+.menu.aberto { display: block; }
+.menu ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.menu a {
+  display: block; padding: 0.7rem 0.5rem;
+  color: var(--branco); text-decoration: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.menu a:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- 4. Seção inicial ---------- */
+.heroi {
+  background: linear-gradient(135deg, var(--verde-claro), #fff7da);
+  padding: 3rem 0;
+}
+.heroi p { max-width: 60ch; font-size: 1.1rem; }
+
+/* ---------- 5. Botões ---------- */
+.botao {
+  display: inline-block;
+  background: var(--verde); color: var(--branco);
+  border: 2px solid var(--verde);
+  border-radius: var(--raio);
+  padding: 0.7rem 1.3rem;
+  font-size: 1rem; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.botao:hover { background: var(--verde-escuro); border-color: var(--verde-escuro); }
+.botao--claro { background: var(--branco); color: var(--verde); }
+.botao--claro:hover { background: var(--verde-claro); color: var(--verde-escuro); }
+
+/* ---------- 6. Seções ---------- */
+.secao { padding: 2.5rem 0; }
+.secao--cinza { background: var(--cinza); }
+.secao__texto { margin-top: 0; }
+
+/* ---------- 7. Formulários ---------- */
+.campo { margin-bottom: 1rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+
+input, textarea {
+  width: 100%;
+  padding: 0.65rem;
+  font: inherit;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--branco);
+}
+input.invalido, textarea.invalido { border-color: var(--erro); }
+
+.erro { display: block; min-height: 1.2em; color: var(--erro); font-size: 0.9rem; }
+.sucesso { color: var(--verde-escuro); font-weight: 600; }
+
+.grade-campos { display: grid; grid-template-columns: 1fr; gap: 0 1rem; } /* Grid: 1 coluna no celular */
+.acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+/* ---------- 8. Resultado ---------- */
+.duas-colunas { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+
+.resultado {
+  background: var(--verde-claro);
+  border-radius: var(--raio);
+  padding: 1.25rem;
+  box-shadow: var(--sombra);
+  align-self: start;
+}
+.resultado__rotulo { margin: 0; }
+.resultado__valor { margin: 0 0 1rem; font-size: 2.4rem; font-weight: 800; color: var(--verde-escuro); }
+
+.detalhes div {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: 0.4rem 0; border-bottom: 1px solid var(--borda);
+}
+.detalhes dt { margin: 0; }
+.detalhes dd { margin: 0; font-weight: 700; }
+.resultado .botao { margin-top: 1rem; }
+
+/* ---------- 9. Tabela ---------- */
+.tabela-rolagem { overflow-x: auto; margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; background: var(--branco); }
+th, td { padding: 0.7rem; text-align: left; border-bottom: 1px solid var(--borda); }
+th { background: var(--verde-escuro); color: var(--branco); }
+.botao-remover {
+  background: none; border: 0; color: var(--erro);
+  font: inherit; text-decoration: underline; cursor: pointer;
+}
+
+/* ---------- 10. Cartões ---------- */
+.cartoes { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
+.cartao {
+  background: var(--branco); border: 1px solid var(--borda);
+  border-top: 5px solid var(--amarelo);
+  border-radius: var(--raio); padding: 1.25rem; box-shadow: var(--sombra);
+}
+
+/* ---------- 11. Rodapé ---------- */
+.rodape { background: var(--verde-escuro); color: var(--branco); padding: 1.5rem 0; text-align: center; }
+.rodape p { margin: 0; }
+
+/* ==========================================================
+   RESPONSIVIDADE: telas maiores
+   ========================================================== */
+
+/* Tablet (a partir de 700px) */
+@media (min-width: 700px) {
+  h1 { font-size: 2.5rem; }
+  .grade-campos { grid-template-columns: 1fr 1fr; }
+  .cartoes { grid-template-columns: repeat(3, 1fr); }
+  .heroi { padding: 5rem 0; }
+}
+
+/* Computador (a partir de 960px) */
+@media (min-width: 960px) {
+  .menu-botao { display: none; }           /* esconde o botão "Menu" */
+  .menu { display: block; width: auto; }   /* menu sempre aberto, em linha */
+  .menu ul { display: flex; margin: 0; gap: 0.25rem; }
+  .menu a { border-top: 0; border-radius: var(--raio); padding: 0.5rem 0.8rem; }
+  .duas-colunas { grid-template-columns: 1.4fr 1fr; }
+}
