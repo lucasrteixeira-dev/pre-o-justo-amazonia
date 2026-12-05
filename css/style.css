@@ -21,6 +21,7 @@
 
 /* ---------- 2. Base ---------- */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* garante que o atributo hidden sempre esconda */
 
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 
