@@ -51,13 +51,10 @@ if (typeof document !== "undefined") {
   function lerNumero(idCampo, { min = 0, max = Infinity, inteiro = false } = {}) {
     const texto = document.getElementById(idCampo).value.trim();
 
-    if (texto === "") {
-      mostrarErro(idCampo, "Preencha este campo.");
-      return null;
-    }
+    // Em campos numéricos, o navegador devolve texto vazio quando o valor é inválido
     const numero = Number(texto);
-    if (Number.isNaN(numero)) {
-      mostrarErro(idCampo, "Digite apenas números.");
+    if (texto === "" || Number.isNaN(numero)) {
+      mostrarErro(idCampo, "Digite um número neste campo.");
       return null;
     }
     if (numero < min) {
@@ -143,11 +140,19 @@ if (typeof document !== "undefined") {
     document.getElementById("resultadoCaixa").hidden = false;
   });
 
-  // Botão "Limpar": volta o resultado ao estado inicial
-  formCalculo.addEventListener("reset", () => {
+  // Volta o painel de resultado ao estado inicial
+  function esconderResultado() {
     ultimoResultado = null;
     document.getElementById("resultadoVazio").hidden = false;
     document.getElementById("resultadoCaixa").hidden = true;
+  }
+
+  // Se algum campo mudar, o resultado antigo não vale mais
+  formCalculo.addEventListener("input", esconderResultado);
+
+  // Botão "Limpar": esconde o resultado e apaga os erros
+  formCalculo.addEventListener("reset", () => {
+    esconderResultado();
     formCalculo.querySelectorAll("input").forEach((c) => mostrarErro(c.id, ""));
   });
 
@@ -161,7 +166,8 @@ if (typeof document !== "undefined") {
   // Lê a lista guardada no navegador (try/catch: se o navegador bloquear, a página continua funcionando)
   function carregarProdutos() {
     try {
-      return JSON.parse(localStorage.getItem(CHAVE)) || [];
+      const lista = JSON.parse(localStorage.getItem(CHAVE));
+      return Array.isArray(lista) ? lista : [];
     } catch (erro) {
       return [];
     }
@@ -217,7 +223,8 @@ if (typeof document !== "undefined") {
   }
 
   document.getElementById("botaoSalvar").addEventListener("click", () => {
-    if (!ultimoResultado) return;
+    // Não salva se não há cálculo ou se este cálculo já está na lista
+    if (!ultimoResultado || produtos.includes(ultimoResultado)) return;
     produtos.push(ultimoResultado);
     guardarProdutos(produtos);
     desenharTabela();
@@ -272,7 +279,7 @@ if (typeof document !== "undefined") {
     }
 
     // Projeto de estudo: não há servidor, então só confirmamos na tela
-    contatoOk.textContent = "Obrigada, " + nome.split(" ")[0] + "! Mensagem recebida.";
+    contatoOk.textContent = "Obrigada, " + nome.split(" ")[0] + "! Formulário validado (projeto de estudo: a mensagem não é enviada).";
     contatoOk.hidden = false;
     formContato.reset();
   });

@@ -2,7 +2,7 @@
 
 Calculadora que ajuda produtores da Amazônia a descobrir quanto cobrar: soma matéria-prima, embalagem e horas de trabalho, e acrescenta lucro e uma parte para a floresta e a comunidade.
 
-**Site publicado:** https://lucasrteixeira-dev.github.io/preco-justo-amazonia/
+**Site publicado:** https://lucasrteixeira-dev.github.io/pre-o-justo-amazonia/
 
 ## O que o projeto mostra
 
@@ -35,5 +35,3 @@ preco-justo-amazonia/
 ## Autoria
 
 Feito por Lucas Ramos Teixeira, em Belém do Pará, como projeto de estudo de desenvolvimento web.
-# pre-o-justo-amazonia
-# pre-o-justo-amazonia
