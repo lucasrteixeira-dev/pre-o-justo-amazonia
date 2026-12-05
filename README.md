@@ -35,3 +35,4 @@ preco-justo-amazonia/
 ## Autoria
 
 Feito por Lucas Ramos Teixeira, em Belém do Pará, como projeto de estudo de desenvolvimento web.
+# pre-o-justo-amazonia
