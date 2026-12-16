@@ -80,6 +80,12 @@
               </div>
 
               <div class="campo">
+                <label for="outros">Transporte e outros custos</label>
+                <input type="number" id="outros" name="outros" min="0" step="0.01" inputmode="decimal" value="0" required>
+                <small class="erro" id="erro-outros" role="alert"></small>
+              </div>
+
+              <div class="campo">
                 <label for="horas">Horas de trabalho</label>
                 <input type="number" id="horas" name="horas" min="0" step="0.1" inputmode="decimal" placeholder="0" required>
                 <small class="erro" id="erro-horas" role="alert"></small>
@@ -125,13 +131,24 @@
               <p class="resultado__rotulo">Preço sugerido por unidade</p>
               <p class="resultado__valor" id="precoUnidade">R$ 0,00</p>
 
+              <p class="resultado__lote">Lote inteiro: <strong id="precoLote">R$ 0,00</strong></p>
+
+              <h4>Para onde vai o preço do lote</h4>
+              <div class="barra" aria-hidden="true">
+                <span id="barra-custos" class="parte--custos"></span>
+                <span id="barra-trabalho" class="parte--trabalho"></span>
+                <span id="barra-lucro" class="parte--lucro"></span>
+                <span id="barra-reinvestimento" class="parte--reinvestimento"></span>
+              </div>
+
               <dl class="detalhes">
-                <div><dt>Custo total do lote</dt><dd id="custoTotal">R$ 0,00</dd></div>
-                <div><dt>Seu trabalho</dt><dd id="valorTrabalho">R$ 0,00</dd></div>
-                <div><dt>Lucro</dt><dd id="valorLucro">R$ 0,00</dd></div>
-                <div><dt>Para floresta e comunidade</dt><dd id="valorReinvest">R$ 0,00</dd></div>
-                <div><dt>Preço do lote inteiro</dt><dd id="precoLote">R$ 0,00</dd></div>
+                <div><dt><span class="cor parte--custos" aria-hidden="true"></span>Materiais e outros custos</dt><dd><span id="valor-custos">R$ 0,00</span> <small id="pct-custos">0%</small></dd></div>
+                <div><dt><span class="cor parte--trabalho" aria-hidden="true"></span>Mão de obra</dt><dd><span id="valor-trabalho">R$ 0,00</span> <small id="pct-trabalho">0%</small></dd></div>
+                <div><dt><span class="cor parte--lucro" aria-hidden="true"></span>Lucro</dt><dd><span id="valor-lucro">R$ 0,00</span> <small id="pct-lucro">0%</small></dd></div>
+                <div><dt><span class="cor parte--reinvestimento" aria-hidden="true"></span>Floresta e comunidade</dt><dd><span id="valor-reinvestimento">R$ 0,00</span> <small id="pct-reinvestimento">0%</small></dd></div>
+                <div><dt>Custo total (custos + mão de obra)</dt><dd id="custoTotal">R$ 0,00</dd></div>
               </dl>
+              <p class="resultado__nota">As porcentagens são sobre o preço final, por isso diferem das que você digitou.</p>
 
               <button type="button" class="botao botao--claro" id="botaoSalvar">Salvar este produto</button>
             </div>
@@ -175,7 +192,7 @@
         <div class="cartoes">
           <article class="cartao">
             <h3>1. Soma dos custos</h3>
-            <p>Matéria-prima + embalagem + horas de trabalho vezes o valor da sua hora.</p>
+            <p>Matéria-prima + embalagem + transporte e outros + horas de trabalho vezes o valor da sua hora.</p>
           </article>
           <article class="cartao">
             <h3>2. Lucro</h3>
