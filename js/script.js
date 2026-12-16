@@ -14,14 +14,24 @@
    é fácil de testar e de explicar. */
 function calcularPreco(dados) {
   const trabalho = dados.horas * dados.valorHora;
-  const custoTotal = dados.material + dados.embalagem + trabalho;
+  const custos = dados.material + dados.embalagem + dados.outros; // tudo menos a mão de obra
+  const custoTotal = custos + trabalho;
   const lucro = custoTotal * (dados.margem / 100);
   const base = custoTotal + lucro;
   const reinvestimento = base * (dados.reinvestimento / 100);
   const precoLote = base + reinvestimento;
   const precoUnidade = precoLote / dados.quantidade;
 
-  return { trabalho, custoTotal, lucro, reinvestimento, precoLote, precoUnidade };
+  // Quanto cada parte representa do preço final (0 quando o preço é zero)
+  const parte = (valor) => (precoLote > 0 ? (valor / precoLote) * 100 : 0);
+  const porcentagens = {
+    custos: parte(custos),
+    trabalho: parte(trabalho),
+    lucro: parte(lucro),
+    reinvestimento: parte(reinvestimento),
+  };
+
+  return { custos, trabalho, custoTotal, lucro, reinvestimento, precoLote, precoUnidade, porcentagens };
 }
 
 // Permite testar a função no Node sem afetar o navegador
@@ -37,6 +47,10 @@ if (typeof document !== "undefined") {
   // Transforma 12.5 em "R$ 12,50"
   const formatarReal = (valor) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
+
+  // Transforma 47.619 em "47,6%"
+  const formatarPorcentagem = (valor) =>
+    valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
 
   // Mostra a mensagem de erro de um campo (ou limpa, se a mensagem for vazia)
   function mostrarErro(idCampo, mensagem) {
@@ -111,6 +125,7 @@ if (typeof document !== "undefined") {
     const dados = {
       material: lerNumero("material"),
       embalagem: lerNumero("embalagem"),
+      outros: lerNumero("outros"),
       horas: lerNumero("horas"),
       valorHora: lerNumero("valorHora"),
       margem: lerNumero("margem", { max: 300 }),
@@ -131,9 +146,13 @@ if (typeof document !== "undefined") {
     // Mostra o resultado na tela
     document.getElementById("precoUnidade").textContent = formatarReal(r.precoUnidade);
     document.getElementById("custoTotal").textContent = formatarReal(r.custoTotal);
-    document.getElementById("valorTrabalho").textContent = formatarReal(r.trabalho);
-    document.getElementById("valorLucro").textContent = formatarReal(r.lucro);
-    document.getElementById("valorReinvest").textContent = formatarReal(r.reinvestimento);
+
+    // Barra e legenda: o id de cada parte é "valor-", "pct-" ou "barra-" + nome
+    for (const [chave, pct] of Object.entries(r.porcentagens)) {
+      document.getElementById("valor-" + chave).textContent = formatarReal(r[chave]);
+      document.getElementById("pct-" + chave).textContent = formatarPorcentagem(pct);
+      document.getElementById("barra-" + chave).style.width = pct + "%";
+    }
     document.getElementById("precoLote").textContent = formatarReal(r.precoLote);
 
     document.getElementById("resultadoVazio").hidden = true;

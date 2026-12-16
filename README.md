@@ -1,6 +1,6 @@
 # Preço Justo Amazônia
 
-Calculadora que ajuda produtores da Amazônia a descobrir quanto cobrar: soma matéria-prima, embalagem e horas de trabalho, e acrescenta lucro e uma parte para a floresta e a comunidade.
+Calculadora que ajuda produtores da Amazônia a descobrir quanto cobrar: soma matéria-prima, embalagem, transporte e outros custos e horas de trabalho, acrescenta lucro e uma parte para a floresta e a comunidade, e mostra em uma barra para onde vai o preço.
 
 **Site publicado:** https://lucasrteixeira-dev.github.io/pre-o-justo-amazonia/
 
@@ -21,6 +21,8 @@ Calculadora que ajuda produtores da Amazônia a descobrir quanto cobrar: soma ma
 
 (Também funciona dando dois cliques em `index.html`.)
 
+Para testar o cálculo (precisa do Node): `node --test teste.js`.
+
 ## Estrutura
 
 ```
@@ -28,6 +30,7 @@ preco-justo-amazonia/
 ├── index.html
 ├── css/style.css
 ├── js/script.js
+├── teste.js
 ├── README.md
 └── .gitignore
 ```

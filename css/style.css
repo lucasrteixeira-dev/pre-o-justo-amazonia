@@ -160,7 +160,22 @@ input.invalido, textarea.invalido { border-color: var(--erro); }
   padding: 0.4rem 0; border-bottom: 1px solid var(--borda);
 }
 .detalhes dt { margin: 0; }
-.detalhes dd { margin: 0; font-weight: 700; }
+.detalhes dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.detalhes dd small { display: inline-block; min-width: 3.5em; font-weight: 400; }
+.resultado__lote { margin: -0.75rem 0 1rem; font-size: 1.15rem; }
+.resultado h4 { margin: 0 0 0.5rem; color: var(--verde-escuro); }
+.resultado__nota { margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+/* Barra proporcional e quadradinhos da legenda */
+.barra {
+  display: flex; height: 1.25rem; overflow: hidden;
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio);
+}
+.cor { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.4rem; border: 1px solid var(--texto); }
+.parte--custos { background: var(--verde-escuro); }
+.parte--trabalho { background: #5fa777; }
+.parte--lucro { background: var(--amarelo); }
+.parte--reinvestimento { background: #8a5a2b; }
 .resultado .botao { margin-top: 1rem; }
 
 /* ---------- 9. Tabela ---------- */
