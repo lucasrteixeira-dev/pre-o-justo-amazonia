@@ -3,6 +3,7 @@
    Organização do arquivo:
    1. Cálculo (função pura, sem tocar na página)
    2. Utilitários (formatar dinheiro, validar campos)
+      (converterNumero e produtoValido ficam antes, para os testes)
    3. Menu do celular
    4. Formulário da calculadora
    5. Lista de produtos salvos
@@ -20,7 +21,8 @@ function calcularPreco(dados) {
   const base = custoTotal + lucro;
   const reinvestimento = base * (dados.reinvestimento / 100);
   const precoLote = base + reinvestimento;
-  const precoUnidade = precoLote / dados.quantidade;
+  // Para cima, em centavos, para quem vende por unidade não receber menos (o 1e-6 absorve o erro do ponto flutuante)
+  const precoUnidade = Math.ceil((precoLote / dados.quantidade) * 100 - 1e-6) / 100;
 
   // Quanto cada parte representa do preço final (0 quando o preço é zero)
   const parte = (valor) => (precoLote > 0 ? (valor / precoLote) * 100 : 0);
@@ -34,9 +36,23 @@ function calcularPreco(dados) {
   return { custos, trabalho, custoTotal, lucro, reinvestimento, precoLote, precoUnidade, porcentagens };
 }
 
-// Permite testar a função no Node sem afetar o navegador
+// Aceita "12,50", "12.50" e "1.234,56". Recusa o ambíguo "1.234" em vez de adivinhar.
+function converterNumero(texto) {
+  const t = texto.trim();
+  if (/^-?\d+([.,]\d{1,2})?$/.test(t)) return Number(t.replace(",", "."));
+  if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+  return NaN;
+}
+
+// Confere um item lido do navegador, que pode estar corrompido ou alterado
+function produtoValido(p) {
+  return typeof p?.nome === "string" &&
+    [p.quantidade, p.precoUnidade, p.precoLote].every(Number.isFinite);
+}
+
+// Permite testar as funções no Node sem afetar o navegador
 if (typeof module !== "undefined") {
-  module.exports = { calcularPreco };
+  module.exports = { calcularPreco, converterNumero, produtoValido };
 }
 
 /* O restante só roda no navegador (onde existe "document") */
@@ -62,13 +78,14 @@ if (typeof document !== "undefined") {
   }
 
   // Valida um campo numérico. Devolve o número, ou null se estiver errado.
-  function lerNumero(idCampo, { min = 0, max = Infinity, inteiro = false } = {}) {
+  function lerNumero(idCampo, { min = 0, max = 1000000, inteiro = false } = {}) {
     const texto = document.getElementById(idCampo).value.trim();
 
-    // Em campos numéricos, o navegador devolve texto vazio quando o valor é inválido
-    const numero = Number(texto);
-    if (texto === "" || Number.isNaN(numero)) {
-      mostrarErro(idCampo, "Digite um número neste campo.");
+    const numero = converterNumero(texto);
+    if (Number.isNaN(numero)) {
+      mostrarErro(idCampo, texto === ""
+        ? "Digite um número neste campo."
+        : "Digite um número como 1000 ou 12,50 (ponto de milhar só com centavos: 1.000,00).");
       return null;
     }
     if (numero < min) {
@@ -76,7 +93,7 @@ if (typeof document !== "undefined") {
       return null;
     }
     if (numero > max) {
-      mostrarErro(idCampo, "O valor máximo é " + max + ".");
+      mostrarErro(idCampo, "O valor máximo é " + max.toLocaleString("pt-BR") + ".");
       return null;
     }
     if (inteiro && !Number.isInteger(numero)) {
@@ -96,11 +113,21 @@ if (typeof document !== "undefined") {
     menuBotao.setAttribute("aria-expanded", String(aberto)); // avisa leitores de tela
   });
 
+  function fecharMenu() {
+    menu.classList.remove("aberto");
+    menuBotao.setAttribute("aria-expanded", "false");
+  }
+
   // Fecha o menu depois de clicar em um link
   menu.addEventListener("click", (evento) => {
-    if (evento.target.tagName === "A") {
-      menu.classList.remove("aberto");
-      menuBotao.setAttribute("aria-expanded", "false");
+    if (evento.target.tagName === "A") fecharMenu();
+  });
+
+  // Esc também fecha e devolve o foco ao botão "Menu"
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && menu.classList.contains("aberto")) {
+      fecharMenu();
+      menuBotao.focus();
     }
   });
 
@@ -109,6 +136,8 @@ if (typeof document !== "undefined") {
   /* ---------- 4. FORMULÁRIO DA CALCULADORA ---------- */
   const formCalculo = document.getElementById("formCalculo");
   let ultimoResultado = null; // guarda o cálculo atual para o botão "Salvar"
+  const anuncioResultado = document.getElementById("anuncioResultado");
+  const avisoProdutos = document.getElementById("avisoProdutos");
 
   formCalculo.addEventListener("submit", (evento) => {
     evento.preventDefault(); // impede a página de recarregar
@@ -157,11 +186,14 @@ if (typeof document !== "undefined") {
 
     document.getElementById("resultadoVazio").hidden = true;
     document.getElementById("resultadoCaixa").hidden = false;
+    anuncioResultado.textContent = "Preço sugerido por unidade: " + formatarReal(r.precoUnidade);
   });
 
   // Volta o painel de resultado ao estado inicial
   function esconderResultado() {
     ultimoResultado = null;
+    anuncioResultado.textContent = "";
+    avisoProdutos.textContent = "";
     document.getElementById("resultadoVazio").hidden = false;
     document.getElementById("resultadoCaixa").hidden = true;
   }
@@ -181,22 +213,39 @@ if (typeof document !== "undefined") {
   const tabela = document.getElementById("tabelaProdutos");
   const listaVazia = document.getElementById("listaVazia");
   const botaoApagarTudo = document.getElementById("botaoApagarTudo");
+  const tituloHistorico = document.getElementById("tituloHistorico");
 
   // Lê a lista guardada no navegador (try/catch: se o navegador bloquear, a página continua funcionando)
   function carregarProdutos() {
+    let texto = null;
     try {
-      const lista = JSON.parse(localStorage.getItem(CHAVE));
-      return Array.isArray(lista) ? lista : [];
+      texto = localStorage.getItem(CHAVE);
+      if (texto === null) return [];
+      const lista = JSON.parse(texto);
+      if (Array.isArray(lista) && lista.every(produtoValido)) return lista;
+      guardarCopia(texto);
+      return Array.isArray(lista) ? lista.filter(produtoValido) : [];
     } catch (erro) {
+      if (texto !== null) guardarCopia(texto);
       return [];
+    }
+  }
+
+  // Guarda o conteúdo original antes que o próximo "Salvar" apague o que foi descartado
+  function guardarCopia(texto) {
+    try {
+      localStorage.setItem(CHAVE + "_backup", texto);
+    } catch (erro) {
+      /* sem espaço para a cópia */
     }
   }
 
   function guardarProdutos(lista) {
     try {
       localStorage.setItem(CHAVE, JSON.stringify(lista));
+      return true;
     } catch (erro) {
-      /* sem armazenamento disponível: a lista vale só enquanto a página estiver aberta */
+      return false; // a lista vale só enquanto a página estiver aberta
     }
   }
 
@@ -242,11 +291,20 @@ if (typeof document !== "undefined") {
   }
 
   document.getElementById("botaoSalvar").addEventListener("click", () => {
-    // Não salva se não há cálculo ou se este cálculo já está na lista
-    if (!ultimoResultado || produtos.includes(ultimoResultado)) return;
-    produtos.push(ultimoResultado);
-    guardarProdutos(produtos);
-    desenharTabela();
+    if (!ultimoResultado) return;
+    // Compara o conteúdo: recalcular os mesmos dados não duplica
+    const jaSalvo = produtos.some((p) =>
+      ["nome", "quantidade", "precoUnidade", "precoLote"].every((c) => p[c] === ultimoResultado[c]));
+    if (jaSalvo) {
+      avisoProdutos.textContent = "Este produto já está salvo.";
+    } else {
+      produtos.push(ultimoResultado);
+      const gravou = guardarProdutos(produtos);
+      desenharTabela();
+      avisoProdutos.textContent = gravou
+        ? "Produto salvo."
+        : "Não foi possível gravar no navegador: o produto some ao fechar a página.";
+    }
     document.getElementById("historico").scrollIntoView();
   });
 
@@ -254,15 +312,30 @@ if (typeof document !== "undefined") {
   corpoTabela.addEventListener("click", (evento) => {
     const botao = evento.target.closest(".botao-remover");
     if (!botao) return;
-    produtos.splice(Number(botao.dataset.posicao), 1);
+    const posicao = Number(botao.dataset.posicao);
+    const [removido] = produtos.splice(posicao, 1);
     guardarProdutos(produtos);
     desenharTabela();
+    avisoProdutos.textContent = "Produto " + removido.nome + " removido.";
+    // O botão clicado deixou de existir: leva o foco ao vizinho ou ao título
+    const botoes = corpoTabela.querySelectorAll(".botao-remover");
+    (botoes[Math.min(posicao, botoes.length - 1)] || tituloHistorico).focus();
   });
 
   botaoApagarTudo.addEventListener("click", () => {
     if (confirm("Apagar todos os produtos salvos?")) {
       produtos = [];
       guardarProdutos(produtos);
+      desenharTabela();
+      avisoProdutos.textContent = "Todos os produtos foram apagados.";
+      tituloHistorico.focus();
+    }
+  });
+
+  // Outra aba mudou a lista: recarrega para não sobrescrever o que ela salvou
+  window.addEventListener("storage", (evento) => {
+    if (evento.key === CHAVE || evento.key === null) {
+      produtos = carregarProdutos();
       desenharTabela();
     }
   });
@@ -283,13 +356,13 @@ if (typeof document !== "undefined") {
     const mensagem = document.getElementById("mensagem").value.trim();
     let ok = true;
 
-    if (nome.length < 3) { mostrarErro("nome", "Digite seu nome completo."); ok = false; }
+    if (nome.length < 2) { mostrarErro("nome", "Digite seu nome."); ok = false; }
     else mostrarErro("nome", "");
 
     if (!padraoEmail.test(email)) { mostrarErro("email", "Digite um e-mail válido, como nome@email.com."); ok = false; }
     else mostrarErro("email", "");
 
-    if (mensagem.length < 10) { mostrarErro("mensagem", "Escreva pelo menos 10 letras."); ok = false; }
+    if (mensagem.length < 10) { mostrarErro("mensagem", "Escreva pelo menos 10 caracteres."); ok = false; }
     else mostrarErro("mensagem", "");
 
     if (!ok) {

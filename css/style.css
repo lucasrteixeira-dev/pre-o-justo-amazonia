@@ -13,6 +13,7 @@
   --texto: #1d2a22;
   --cinza: #f5f6f4;
   --borda: #c9d3cc;
+  --borda-campo: #6f7f74; /* 3:1 ou mais sobre branco */
   --erro: #b3261e;
   --branco: #ffffff;
   --raio: 10px;
@@ -23,7 +24,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* garante que o atributo hidden sempre esconda */
 
-html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+html { scroll-padding-top: 70px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
   margin: 0;
@@ -57,9 +59,11 @@ a { color: var(--verde); }
 
 /* Foco visível para quem navega pelo teclado */
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--amarelo);
+  outline: 3px solid var(--verde-escuro);
   outline-offset: 2px;
 }
+/* Sobre fundo escuro o contorno é amarelo */
+.topo :focus-visible, .rodape :focus-visible, .pular-menu:focus-visible { outline-color: var(--amarelo); }
 
 /* ---------- 3. Cabeçalho e menu ---------- */
 .topo {
@@ -130,7 +134,7 @@ input, textarea {
   width: 100%;
   padding: 0.65rem;
   font: inherit;
-  border: 2px solid var(--borda);
+  border: 2px solid var(--borda-campo);
   border-radius: var(--raio);
   background: var(--branco);
 }

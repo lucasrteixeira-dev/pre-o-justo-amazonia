@@ -62,57 +62,57 @@
           <form id="formCalculo" novalidate>
             <div class="campo">
               <label for="produto">Nome do produto</label>
-              <input type="text" id="produto" name="produto" placeholder="Ex.: Pote de açaí 500 g" required>
-              <small class="erro" id="erro-produto" role="alert"></small>
+              <input type="text" id="produto" aria-describedby="erro-produto" name="produto" placeholder="Ex.: Pote de açaí 500 g" required>
+              <small class="erro" id="erro-produto"></small>
             </div>
 
             <div class="grade-campos">
               <div class="campo">
                 <label for="material">Custo de matéria-prima</label>
-                <input type="number" id="material" name="material" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
-                <small class="erro" id="erro-material" role="alert"></small>
+                <input type="text" id="material" aria-describedby="erro-material" name="material" inputmode="decimal" placeholder="0,00" required>
+                <small class="erro" id="erro-material"></small>
               </div>
 
               <div class="campo">
                 <label for="embalagem">Custo de embalagem</label>
-                <input type="number" id="embalagem" name="embalagem" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
-                <small class="erro" id="erro-embalagem" role="alert"></small>
+                <input type="text" id="embalagem" aria-describedby="erro-embalagem" name="embalagem" inputmode="decimal" placeholder="0,00" required>
+                <small class="erro" id="erro-embalagem"></small>
               </div>
 
               <div class="campo">
                 <label for="outros">Transporte e outros custos</label>
-                <input type="number" id="outros" name="outros" min="0" step="0.01" inputmode="decimal" value="0" required>
-                <small class="erro" id="erro-outros" role="alert"></small>
+                <input type="text" id="outros" aria-describedby="erro-outros" name="outros" inputmode="decimal" value="0" required>
+                <small class="erro" id="erro-outros"></small>
               </div>
 
               <div class="campo">
                 <label for="horas">Horas de trabalho</label>
-                <input type="number" id="horas" name="horas" min="0" step="0.1" inputmode="decimal" placeholder="0" required>
-                <small class="erro" id="erro-horas" role="alert"></small>
+                <input type="text" id="horas" aria-describedby="erro-horas" name="horas" inputmode="decimal" placeholder="0" required>
+                <small class="erro" id="erro-horas"></small>
               </div>
 
               <div class="campo">
                 <label for="valorHora">Quanto vale 1 hora sua</label>
-                <input type="number" id="valorHora" name="valorHora" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
-                <small class="erro" id="erro-valorHora" role="alert"></small>
+                <input type="text" id="valorHora" aria-describedby="erro-valorHora" name="valorHora" inputmode="decimal" placeholder="0,00" required>
+                <small class="erro" id="erro-valorHora"></small>
               </div>
 
               <div class="campo">
                 <label for="margem">Lucro desejado (%)</label>
-                <input type="number" id="margem" name="margem" min="0" max="300" step="1" inputmode="numeric" value="20" required>
-                <small class="erro" id="erro-margem" role="alert"></small>
+                <input type="text" id="margem" aria-describedby="erro-margem" name="margem" inputmode="decimal" value="20" required>
+                <small class="erro" id="erro-margem"></small>
               </div>
 
               <div class="campo">
                 <label for="reinvestimento">Para a floresta e a comunidade (%)</label>
-                <input type="number" id="reinvestimento" name="reinvestimento" min="0" max="100" step="1" inputmode="numeric" value="5" required>
-                <small class="erro" id="erro-reinvestimento" role="alert"></small>
+                <input type="text" id="reinvestimento" aria-describedby="erro-reinvestimento" name="reinvestimento" inputmode="decimal" value="5" required>
+                <small class="erro" id="erro-reinvestimento"></small>
               </div>
 
               <div class="campo">
                 <label for="quantidade">Quantas unidades saem desse lote</label>
-                <input type="number" id="quantidade" name="quantidade" min="1" step="1" inputmode="numeric" value="1" required>
-                <small class="erro" id="erro-quantidade" role="alert"></small>
+                <input type="text" id="quantidade" aria-describedby="erro-quantidade" name="quantidade" inputmode="numeric" value="1" required>
+                <small class="erro" id="erro-quantidade"></small>
               </div>
             </div>
 
@@ -122,9 +122,10 @@
             </div>
           </form>
 
-          <!-- RESULTADO (aria-live avisa leitores de tela quando muda) -->
-          <aside class="resultado" aria-live="polite">
+          <!-- RESULTADO (a frase em role="status" avisa leitores de tela) -->
+          <aside class="resultado">
             <h3>Resultado</h3>
+            <p class="so-leitor" id="anuncioResultado" role="status"></p>
             <p id="resultadoVazio">Preencha o formulário para ver o preço sugerido.</p>
 
             <div id="resultadoCaixa" hidden>
@@ -148,7 +149,7 @@
                 <div><dt><span class="cor parte--reinvestimento" aria-hidden="true"></span>Floresta e comunidade</dt><dd><span id="valor-reinvestimento">R$ 0,00</span> <small id="pct-reinvestimento">0%</small></dd></div>
                 <div><dt>Custo total (custos + mão de obra)</dt><dd id="custoTotal">R$ 0,00</dd></div>
               </dl>
-              <p class="resultado__nota">As porcentagens são sobre o preço final, por isso diferem das que você digitou.</p>
+              <p class="resultado__nota">As porcentagens são sobre o preço final, por isso diferem das que você digitou. O preço por unidade é arredondado para cima.</p>
 
               <button type="button" class="botao botao--claro" id="botaoSalvar">Salvar este produto</button>
             </div>
@@ -160,9 +161,10 @@
     <!-- HISTÓRICO -->
     <section id="historico" class="secao secao--cinza">
       <div class="container">
-        <h2>Meus produtos salvos</h2>
+        <h2 id="tituloHistorico" tabindex="-1">Meus produtos salvos</h2>
         <p class="secao__texto">Os produtos ficam guardados neste navegador.</p>
 
+        <p id="avisoProdutos" class="sucesso" role="status"></p>
         <p id="listaVazia">Você ainda não salvou nenhum produto.</p>
 
         <div class="tabela-rolagem">
@@ -196,13 +198,16 @@
           </article>
           <article class="cartao">
             <h3>2. Lucro</h3>
-            <p>Uma porcentagem sobre o custo, para o negócio crescer e não só se manter.</p>
+            <p>Uma porcentagem sobre o custo total, para o negócio crescer e não só se manter.</p>
           </article>
           <article class="cartao">
             <h3>3. Floresta e comunidade</h3>
-            <p>Uma parte do preço fica separada para cuidar de quem produz e do território.</p>
+            <p>Uma porcentagem sobre custo mais lucro, para cuidar de quem produz e do território. Depois, o lote é dividido pela quantidade.</p>
           </article>
         </div>
+        <p><strong>Exemplo:</strong> R$ 30,00 de materiais e outros custos + R$ 20,00 de trabalho = R$ 50,00.
+           Com 20% de lucro: R$ 60,00. Mais 5% para a floresta sobre os R$ 60,00: R$ 63,00 o lote.
+           Em 10 unidades: R$ 6,30 cada.</p>
       </div>
     </section>
 
@@ -210,21 +215,22 @@
     <section id="contato" class="secao secao--cinza">
       <div class="container container--estreito">
         <h2>Fale com a gente</h2>
-        <form id="formContato" novalidate>
+        <p>Este é um projeto de estudo: a mensagem <strong>não é enviada</strong> a ninguém.</p>
+        <form id="formContato" method="post" novalidate>
           <div class="campo">
             <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome" autocomplete="name" required>
-            <small class="erro" id="erro-nome" role="alert"></small>
+            <input type="text" id="nome" aria-describedby="erro-nome" name="nome" autocomplete="name" required>
+            <small class="erro" id="erro-nome"></small>
           </div>
           <div class="campo">
             <label for="email">E-mail</label>
-            <input type="email" id="email" name="email" autocomplete="email" required>
-            <small class="erro" id="erro-email" role="alert"></small>
+            <input type="email" id="email" aria-describedby="erro-email" name="email" autocomplete="email" required>
+            <small class="erro" id="erro-email"></small>
           </div>
           <div class="campo">
             <label for="mensagem">Mensagem</label>
-            <textarea id="mensagem" name="mensagem" rows="4" required></textarea>
-            <small class="erro" id="erro-mensagem" role="alert"></small>
+            <textarea id="mensagem" aria-describedby="erro-mensagem" name="mensagem" rows="4" required></textarea>
+            <small class="erro" id="erro-mensagem"></small>
           </div>
           <button type="submit" class="botao">Enviar</button>
           <p id="contatoOk" class="sucesso" role="status" hidden></p>
