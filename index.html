@@ -62,7 +62,7 @@
     <section id="calculadora" class="secao">
       <div class="container">
         <h2>Calculadora de preço justo</h2>
-        <p class="secao__texto">Preencha os campos. Todos os valores são em reais (R$).</p>
+        <p class="secao__texto">Preencha os campos. Todos os valores são em reais (R$). <strong>Custos e horas são do lote inteiro</strong>, não de uma unidade.</p>
 
         <div class="duas-colunas">
           <form id="formCalculo" novalidate>
@@ -74,25 +74,25 @@
 
             <div class="grade-campos">
               <div class="campo">
-                <label for="material">Custo de matéria-prima</label>
+                <label for="material">Matéria-prima do lote</label>
                 <input type="text" id="material" aria-describedby="erro-material" name="material" inputmode="decimal" placeholder="0,00" required>
                 <small class="erro" id="erro-material"></small>
               </div>
 
               <div class="campo">
-                <label for="embalagem">Custo de embalagem</label>
+                <label for="embalagem">Embalagens do lote</label>
                 <input type="text" id="embalagem" aria-describedby="erro-embalagem" name="embalagem" inputmode="decimal" placeholder="0,00" required>
                 <small class="erro" id="erro-embalagem"></small>
               </div>
 
               <div class="campo">
-                <label for="outros">Transporte e outros custos</label>
+                <label for="outros">Transporte e outros do lote</label>
                 <input type="text" id="outros" aria-describedby="erro-outros" name="outros" inputmode="decimal" value="0" required>
                 <small class="erro" id="erro-outros"></small>
               </div>
 
               <div class="campo">
-                <label for="horas">Horas de trabalho</label>
+                <label for="horas">Horas de trabalho no lote</label>
                 <input type="text" id="horas" aria-describedby="erro-horas" name="horas" inputmode="decimal" placeholder="0" required>
                 <small class="erro" id="erro-horas"></small>
               </div>
@@ -158,6 +158,7 @@
               <p class="resultado__nota">As porcentagens são sobre o preço final, por isso diferem das que você digitou. O preço por unidade é arredondado para cima.</p>
 
               <button type="button" class="botao botao--claro" id="botaoSalvar">Salvar este produto</button>
+              <button type="button" class="botao botao--claro" id="botaoCompartilhar">Compartilhar preço</button>
             </div>
           </aside>
         </div>
@@ -249,7 +250,7 @@
   <!-- RODAPÉ -->
   <footer class="rodape">
     <div class="container">
-      <p>&copy; <span id="ano">2026</span> Preço Justo Amazônia. Projeto de estudo feito em Belém, Pará.</p>
+      <p>&copy; <span id="ano">2026</span> Preço Justo Amazônia. Projeto de estudo feito em Belém, Pará, por Lucas Ramos Teixeira. <a href="https://github.com/lucasrteixeira-dev/pre-o-justo-amazonia">Ver o código (HTML, CSS e JavaScript)</a></p>
     </div>
   </footer>
 

@@ -50,9 +50,14 @@ function produtoValido(p) {
     [p.quantidade, p.precoUnidade, p.precoLote].every(Number.isFinite);
 }
 
+// Mensagem pronta para mandar no WhatsApp
+function textoCompartilhar(p, formatar) {
+  return p.nome + ": " + formatar(p.precoUnidade) + " por unidade (lote de " + p.quantidade + ": " + formatar(p.precoLote) + ").";
+}
+
 // Permite testar as funções no Node sem afetar o navegador
 if (typeof module !== "undefined") {
-  module.exports = { calcularPreco, converterNumero, produtoValido };
+  module.exports = { calcularPreco, converterNumero, produtoValido, textoCompartilhar };
 }
 
 /* O restante só roda no navegador (onde existe "document") */
@@ -135,6 +140,19 @@ if (typeof document !== "undefined") {
 
   /* ---------- 4. FORMULÁRIO DA CALCULADORA ---------- */
   const formCalculo = document.getElementById("formCalculo");
+  const CAMPOS = ["produto", "material", "embalagem", "outros", "horas", "valorHora", "margem", "reinvestimento", "quantidade"];
+  const CHAVE_HORA = "precoJustoValorHora";
+  let editando = null; // produto salvo que está sendo editado
+
+  // O valor da hora quase não muda: fica guardado para o próximo cálculo
+  function lembrarValorHora() {
+    try {
+      document.getElementById("valorHora").value = localStorage.getItem(CHAVE_HORA) || "";
+    } catch (erro) {
+      /* navegador bloqueou o armazenamento */
+    }
+  }
+  lembrarValorHora();
   let ultimoResultado = null; // guarda o cálculo atual para o botão "Salvar"
   const anuncioResultado = document.getElementById("anuncioResultado");
   const avisoProdutos = document.getElementById("avisoProdutos");
@@ -170,7 +188,13 @@ if (typeof document !== "undefined") {
     }
 
     const r = calcularPreco(dados);
-    ultimoResultado = { nome, quantidade: dados.quantidade, precoUnidade: r.precoUnidade, precoLote: r.precoLote };
+    const digitado = Object.fromEntries(CAMPOS.map((id) => [id, document.getElementById(id).value]));
+    ultimoResultado = { nome, quantidade: dados.quantidade, precoUnidade: r.precoUnidade, precoLote: r.precoLote, dados: digitado };
+    try {
+      localStorage.setItem(CHAVE_HORA, digitado.valorHora);
+    } catch (erro) {
+      /* sem armazenamento: só não lembra */
+    }
 
     // Mostra o resultado na tela
     document.getElementById("precoUnidade").textContent = formatarReal(r.precoUnidade);
@@ -203,6 +227,8 @@ if (typeof document !== "undefined") {
 
   // Botão "Limpar": esconde o resultado e apaga os erros
   formCalculo.addEventListener("reset", () => {
+    editando = null;
+    setTimeout(lembrarValorHora); // o reset limpa os campos depois deste evento
     esconderResultado();
     formCalculo.querySelectorAll("input").forEach((c) => mostrarErro(c.id, ""));
   });
@@ -278,6 +304,16 @@ if (typeof document !== "undefined") {
       botao.textContent = "Remover";
       botao.setAttribute("aria-label", "Remover " + produto.nome);
       botao.dataset.posicao = posicao;
+      // Produtos salvos antes desta versão não têm os dados digitados
+      if (produto.dados) {
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "botao-editar";
+        editar.textContent = "Editar";
+        editar.setAttribute("aria-label", "Editar " + produto.nome);
+        editar.dataset.posicao = posicao;
+        celulaAcao.appendChild(editar);
+      }
       celulaAcao.appendChild(botao);
       linha.appendChild(celulaAcao);
 
@@ -295,10 +331,13 @@ if (typeof document !== "undefined") {
     // Compara o conteúdo: recalcular os mesmos dados não duplica
     const jaSalvo = produtos.some((p) =>
       ["nome", "quantidade", "precoUnidade", "precoLote"].every((c) => p[c] === ultimoResultado[c]));
-    if (jaSalvo) {
+    const posicaoEditada = produtos.indexOf(editando);
+    if (jaSalvo && posicaoEditada === -1) {
       avisoProdutos.textContent = "Este produto já está salvo.";
     } else {
-      produtos.push(ultimoResultado);
+      if (posicaoEditada === -1) produtos.push(ultimoResultado);
+      else produtos[posicaoEditada] = ultimoResultado;
+      editando = null;
       const gravou = guardarProdutos(produtos);
       desenharTabela();
       avisoProdutos.textContent = gravou
@@ -310,9 +349,23 @@ if (typeof document !== "undefined") {
 
   // Um único "ouvinte" na tabela cuida de todos os botões Remover
   corpoTabela.addEventListener("click", (evento) => {
+    const editar = evento.target.closest(".botao-editar");
+    if (editar) {
+      editando = produtos[Number(editar.dataset.posicao)];
+      CAMPOS.forEach((id) => {
+        document.getElementById(id).value = editando.dados[id] ?? "";
+        mostrarErro(id, "");
+      });
+      formCalculo.requestSubmit();
+      avisoProdutos.textContent = "";
+      document.getElementById("produto").focus();
+      return;
+    }
+
     const botao = evento.target.closest(".botao-remover");
     if (!botao) return;
     const posicao = Number(botao.dataset.posicao);
+    if (!confirm("Remover " + produtos[posicao].nome + "?")) return;
     const [removido] = produtos.splice(posicao, 1);
     guardarProdutos(produtos);
     desenharTabela();
@@ -329,6 +382,17 @@ if (typeof document !== "undefined") {
       desenharTabela();
       avisoProdutos.textContent = "Todos os produtos foram apagados.";
       tituloHistorico.focus();
+    }
+  });
+
+  // Usa o compartilhamento do celular; sem ele, abre o WhatsApp
+  document.getElementById("botaoCompartilhar").addEventListener("click", () => {
+    if (!ultimoResultado) return;
+    const texto = textoCompartilhar(ultimoResultado, formatarReal);
+    if (navigator.share) {
+      navigator.share({ text: texto }).catch(() => { /* a pessoa fechou a janela */ });
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
     }
   });
 
@@ -371,7 +435,7 @@ if (typeof document !== "undefined") {
     }
 
     // Projeto de estudo: não há servidor, então só confirmamos na tela
-    contatoOk.textContent = "Obrigada, " + nome.split(" ")[0] + "! Formulário validado (projeto de estudo: a mensagem não é enviada).";
+    contatoOk.textContent = "Pronto, " + nome.split(" ")[0] + "! Formulário validado (projeto de estudo: a mensagem não é enviada).";
     contatoOk.hidden = false;
     formContato.reset();
   });

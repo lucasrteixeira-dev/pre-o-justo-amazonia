@@ -1,7 +1,7 @@
 // Rode com: node --test teste.js
 const test = require("node:test");
 const assert = require("node:assert");
-const { calcularPreco, converterNumero, produtoValido } = require("./js/script.js");
+const { calcularPreco, converterNumero, produtoValido, textoCompartilhar } = require("./js/script.js");
 
 const base = {
   material: 20, embalagem: 5, outros: 5, horas: 2, valorHora: 10,
@@ -58,4 +58,9 @@ test("item salvo inválido é recusado", () => {
   for (const ruim of [null, {}, "x", { ...ok, nome: 1 }, { ...ok, precoLote: null }, { ...ok, precoUnidade: "6" }]) {
     assert.ok(!produtoValido(ruim), JSON.stringify(ruim));
   }
+});
+
+test("texto para compartilhar traz nome, unidade e lote", () => {
+  const p = { nome: "Açaí", quantidade: 10, precoUnidade: 6.3, precoLote: 63 };
+  assert.strictEqual(textoCompartilhar(p, (v) => "R$ " + v), "Açaí: R$ 6.3 por unidade (lote de 10: R$ 63).");
 });
